@@ -12,6 +12,7 @@ import { PhotographerPage } from "./pages/PhotographerPage";
 import { BookingPage } from "./pages/BookingPage";
 import { LandingPage } from "./pages/LandingPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
+import { ArchivalPage } from "./pages/ArchivalPage";
 import { BookingDock } from "./components/BookingDock";
 import { SiteFooter } from "./components/SiteFooter";
 import { isViewingFrame } from "./hooks/useLightbox";
@@ -41,6 +42,8 @@ function view(screen: Screen) {
       return <BookingPage />;
     case "privacy":
       return <PrivacyPage />;
+    case "archival":
+      return <ArchivalPage />;
     case "landing":
       return <LandingPage landing={screen.landing} sections={screen.sections} />;
     case "people":

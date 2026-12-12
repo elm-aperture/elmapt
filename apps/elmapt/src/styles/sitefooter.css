@@ -38,10 +38,32 @@
   color: var(--elm-ink-faint);
 }
 
+/* Two columns on phones, five above. On phones Studio and Contact sit side
+ * by side across the last row, so no row is left half empty. */
 .sitefoot__cols {
+  --sitefoot-gap: clamp(24px, 3vw, 36px);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: clamp(24px, 3vw, 36px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sitefoot-gap);
+}
+
+.sitefoot__col--studio {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sitefoot-gap);
+}
+
+@media (min-width: 700px) {
+  .sitefoot__cols {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .sitefoot__col--studio {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .sitefoot__head {
@@ -62,7 +84,8 @@
   list-style: none;
 }
 
-.sitefoot__col li a {
+.sitefoot__col li a,
+.sitefoot__col li span {
   color: var(--elm-ink-dim);
   font-size: var(--elm-text-sm);
   font-weight: 300;

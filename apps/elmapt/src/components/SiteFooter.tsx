@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { categories } from "../gallery/manifest";
 import {
+  pathToArchival,
   pathToBooking,
   pathToPeople,
   pathToPrivacy,
@@ -9,13 +10,19 @@ import {
 import { site } from "../site/site";
 import "../styles/sitefooter.css";
 
-/** Instagram accounts listed in the footer: the studio's, then each
- * photographer's own. */
-const INSTAGRAM: readonly string[] = [
-  "elm_aperture",
-  "raindfwphotos",
-  "navalabs_official",
-  "maivyphotos",
+/** Instagram accounts listed in the footer. Photographers' own accounts
+ * are on their profiles. */
+const INSTAGRAM: readonly string[] = ["elm_aperture"];
+
+/** Services listed in the footer, with a page where one exists. */
+const SERVICES: readonly { label: string; href?: string }[] = [
+  { label: "Photography" },
+  { label: "Videography" },
+  { label: "Audio" },
+  { label: "Digital Media Archival", href: pathToArchival("digital") },
+  { label: "Analog Media Archival", href: pathToArchival("analog") },
+  { label: "Web Design" },
+  { label: "Software Development" },
 ];
 
 /** Scroll whatever is scrolling this footer back to the top: the About sheet
@@ -63,54 +70,58 @@ export const SiteFooter = memo(function SiteFooter() {
           ))}
 
           <div className="sitefoot__col">
-            <h2 className="sitefoot__head elm-eyebrow">Studio</h2>
+            <h2 className="sitefoot__head elm-eyebrow">Services</h2>
             <ul>
-              <li>
-                <a href={pathToPeople()}>Our Photographers</a>
-              </li>
-              <li>
-                <a href={pathToBooking()}>Free Consultation</a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="sitefoot__col">
-            <h2 className="sitefoot__head elm-eyebrow">Contact</h2>
-            <ul>
-              <li>
-                <a href={`mailto:${site.contact.email}`}>
-                  {site.contact.email}
-                </a>
-              </li>
-              <li>
-                <a href={`tel:${site.contact.tel}`}>
-                  Call {site.contact.phone}
-                </a>
-              </li>
-              <li>
-                <a href={`sms:${site.contact.tel}`}>
-                  Text {site.contact.phone}
-                </a>
-              </li>
-            </ul>
-            <p className="sitefoot__note">{site.contact.reply}</p>
-          </div>
-
-          <div className="sitefoot__col">
-            <h2 className="sitefoot__head elm-eyebrow">Instagram</h2>
-            <ul>
-              {INSTAGRAM.map((handle) => (
-                <li key={handle}>
-                  <a
-                    href={`https://instagram.com/${handle}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    @{handle}
-                  </a>
+              {SERVICES.map((service) => (
+                <li key={service.label}>
+                  {service.href ? (
+                    <a href={service.href}>{service.label}</a>
+                  ) : (
+                    <span>{service.label}</span>
+                  )}
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div className="sitefoot__col sitefoot__col--studio">
+            <div>
+              <h2 className="sitefoot__head elm-eyebrow">Studio</h2>
+              <ul>
+                <li>
+                  <a href={pathToPeople()}>Our Photographers</a>
+                </li>
+                <li>
+                  <a href={pathToBooking()}>Free Consultation</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="sitefoot__head elm-eyebrow">Contact</h2>
+              <ul>
+                <li>
+                  <a href={`mailto:${site.contact.email}`}>
+                    {site.contact.email}
+                  </a>
+                </li>
+                <li>
+                  <a href={`tel:${site.contact.tel}`}>{site.contact.phone}</a>
+                </li>
+                {INSTAGRAM.map((handle) => (
+                  <li key={handle}>
+                    <a
+                      href={`https://instagram.com/${handle}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @{handle}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="sitefoot__note">{site.contact.reply}</p>
+            </div>
           </div>
         </nav>
 

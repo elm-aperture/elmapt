@@ -58,6 +58,8 @@ export function titleFor(screen: Screen): string {
       return titled(site.booking.label);
     case "privacy":
       return titled("Privacy");
+    case "archival":
+      return titled("Archival");
     case "landing":
       return titled(screen.sections[0].work.title);
     case "people":
@@ -139,6 +141,14 @@ export function metaFor(screen: Screen): PageMeta {
         noindex: true,
       };
     }
+    case "archival":
+      return {
+        title,
+        description: clip(
+          `Home DVDs, mini DVDs, CDs, floppy disks and VHS tapes moved onto a drive you can open on any computer. ${site.name}, ${site.area}.`,
+        ),
+        image: HOME_IMAGE,
+      };
     case "privacy":
       return {
         title,

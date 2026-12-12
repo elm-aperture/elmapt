@@ -1,0 +1,375 @@
+/* Larger reading size on this page: much of its audience is older.
+ * Hierarchy, top down: section title > section lead > block label (left
+ * column on desktop) > body text > reference rows. */
+.archival {
+  --archival-text: clamp(17px, 1.5vw, 19px);
+  --archival-label: 200px;
+}
+
+.archival .elm-body,
+.archival .pagehead__sub {
+  font-size: var(--archival-text);
+  line-height: 1.65;
+}
+
+.archival .pagehead__title {
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.05;
+}
+
+.archival__body {
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 8vw, 104px);
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+
+.archival__body p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Jump links */
+
+/* Two by two on phones, one row of four above, so no row is half empty. */
+.archival__jump {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--elm-space-3);
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+  margin-bottom: calc(-1 * clamp(24px, 4vw, 56px));
+}
+
+/* An odd last link spans the row, so the last row is never half empty. */
+.archival__jump a:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .archival__jump {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .archival__jump a:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+.archival__jump a {
+  padding: 10px 14px;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-md);
+  transition:
+    color var(--elm-dur-2) var(--elm-ease),
+    border-color var(--elm-dur-2) var(--elm-ease);
+}
+
+.archival__jump a:hover,
+.archival__jump a:focus-visible {
+  border-color: var(--elm-ink-dim);
+  color: var(--elm-ink);
+}
+
+/* How it works */
+
+.archival__intro {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.archival__steps {
+  display: grid;
+  gap: var(--elm-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .archival__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.archival__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-3);
+  padding: clamp(20px, 2.4vw, 28px);
+  border: 1px solid var(--elm-line-soft);
+  border-radius: var(--elm-radius-md, 12px);
+  background: rgba(242, 243, 246, 0.03);
+}
+
+.archival__num {
+  color: var(--elm-ink-dim);
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1;
+}
+
+.archival__steptitle {
+  margin: 0;
+  color: var(--elm-ink);
+  font-size: clamp(19px, 1.8vw, 22px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.archival__step .elm-body {
+  color: var(--elm-ink-soft);
+}
+
+.archival__body .archival__story {
+  max-width: 52ch;
+  margin-inline: auto;
+  color: var(--elm-ink-soft);
+  text-align: center;
+}
+
+.archival__body .archival__photo {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.archival__photo a {
+  color: var(--elm-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Sections */
+
+.archival__section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 3.5vw, 44px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--elm-line-soft);
+  /* Land below the sticky nav when reached by a jump link. */
+  scroll-margin-top: 72px;
+}
+
+.archival__sectionhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-4);
+}
+
+/* Section drawings: a large, faint backdrop beside the text column, out of
+ * the flow so they never shift the centred content. They may run off the
+ * edge of the page; they're hidden where they would sit under text. */
+.archival {
+  overflow-x: clip;
+}
+
+.archival__sectionhead {
+  position: relative;
+}
+
+.archival__icons {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .archival__icons {
+    position: absolute;
+    top: -40px;
+    right: calc(100% + 40px);
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: 240px;
+    color: var(--elm-ink-dim);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .archival__icons svg {
+    flex: none;
+    width: 240px;
+    height: auto;
+  }
+
+  /* Keep line weight close to the small drawings instead of scaling up. */
+  .archival__icons svg * {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 2.5px;
+  }
+}
+
+/* Expandable format list. */
+
+.archival__more {
+  display: flex;
+  flex-direction: column;
+}
+
+.archival__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--elm-space-2);
+  width: fit-content;
+  padding: 10px 16px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-md);
+  cursor: pointer;
+  list-style: none;
+  transition:
+    color var(--elm-dur-2) var(--elm-ease),
+    border-color var(--elm-dur-2) var(--elm-ease);
+}
+
+.archival__summary::-webkit-details-marker {
+  display: none;
+}
+
+.archival__summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: var(--elm-space-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--elm-dur-2) var(--elm-ease);
+}
+
+.archival__more[open] .archival__summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.archival__summary:hover,
+.archival__summary:focus-visible {
+  border-color: var(--elm-ink-dim);
+  color: var(--elm-ink);
+}
+
+.archival__more[open] .archival__table {
+  margin-top: var(--elm-space-4);
+}
+
+.archival__title {
+  margin: 0;
+  color: var(--elm-ink);
+  font-size: clamp(30px, 4.4vw, 48px);
+  line-height: 1.1;
+}
+
+.archival__lead {
+  max-width: 40ch;
+  color: var(--elm-ink-soft);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Blocks: label on the left, content on the right on wide screens. */
+
+.archival__block {
+  display: grid;
+  gap: var(--elm-space-3);
+}
+
+@media (min-width: 760px) {
+  .archival__block {
+    grid-template-columns: var(--archival-label) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 40px);
+  }
+}
+
+.archival__head {
+  margin: 0;
+  padding-top: 0.35em;
+  color: var(--elm-ink-dim);
+  line-height: 1.4;
+}
+
+.archival__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-4);
+  max-width: 62ch;
+}
+
+.archival__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-2);
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+/* Reference rows (formats): smaller and tabular. */
+
+.archival__table {
+  margin: 0;
+  border-top: 1px solid var(--elm-line-soft);
+}
+
+.archival__row {
+  display: grid;
+  grid-template-columns: minmax(0, 13em) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--elm-space-4);
+  padding: var(--elm-space-3) 0;
+  border-bottom: 1px solid var(--elm-line-soft);
+  font-size: var(--elm-text-md);
+  line-height: 1.5;
+}
+
+.archival__row dt {
+  display: flex;
+  align-items: center;
+  gap: var(--elm-space-3);
+  color: var(--elm-ink);
+}
+
+/* Fixed slot, so names line up whether or not a row has a drawing. */
+.archival__glyph {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  color: var(--elm-ink-dim);
+}
+
+.archival__glyph svg {
+  width: 28px;
+  height: 28px;
+}
+
+.archival__row dd {
+  margin: 0;
+  color: var(--elm-ink-dim);
+}
+
+/* Price rows: price on the right, in full ink. */
+.archival__table--prices .archival__row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: var(--archival-text);
+}
+
+.archival__table--prices dd {
+  color: var(--elm-ink);
+  text-align: right;
+}
+
+.archival__rules {
+  max-width: 62ch;
+  color: var(--elm-ink-dim);
+}

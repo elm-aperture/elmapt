@@ -17,6 +17,7 @@ export type Screen =
     }
   | { readonly kind: "booking" }
   | { readonly kind: "privacy" }
+  | { readonly kind: "archival" }
   | {
       readonly kind: "landing";
       readonly landing: Landing;
@@ -30,6 +31,7 @@ export type Screen =
 const PEOPLE = "/photographers";
 const BOOKING = "/booking";
 const PRIVACY = "/privacy";
+const ARCHIVAL = "/archival";
 
 const table = new Map<string, Screen>();
 
@@ -37,6 +39,7 @@ table.set("/", { kind: "home" });
 table.set(PEOPLE, { kind: "people" });
 table.set(BOOKING, { kind: "booking" });
 table.set(PRIVACY, { kind: "privacy" });
+table.set(ARCHIVAL, { kind: "archival" });
 
 const LANDING = "/for";
 
@@ -138,6 +141,11 @@ export function pathToBooking(): string {
 /** The booking form with a photographer already chosen. */
 export function pathToPrivacy(): string {
   return PRIVACY;
+}
+
+/** The archival page, optionally at its #digital or #analog section. */
+export function pathToArchival(section?: "digital" | "analog"): string {
+  return section ? `${ARCHIVAL}#${section}` : ARCHIVAL;
 }
 
 export function pathToLanding(landing: Landing): string {
