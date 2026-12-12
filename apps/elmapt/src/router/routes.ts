@@ -19,6 +19,7 @@ export type Screen =
   | { readonly kind: "privacy" }
   | { readonly kind: "archival" }
   | { readonly kind: "development" }
+  | { readonly kind: "production" }
   | {
       readonly kind: "landing";
       readonly landing: Landing;
@@ -34,6 +35,7 @@ const BOOKING = "/booking";
 const PRIVACY = "/privacy";
 const ARCHIVAL = "/archival";
 const DEVELOPMENT = "/development";
+const PRODUCTION = "/production";
 
 const table = new Map<string, Screen>();
 
@@ -43,6 +45,7 @@ table.set(BOOKING, { kind: "booking" });
 table.set(PRIVACY, { kind: "privacy" });
 table.set(ARCHIVAL, { kind: "archival" });
 table.set(DEVELOPMENT, { kind: "development" });
+table.set(PRODUCTION, { kind: "production" });
 
 const LANDING = "/for";
 
@@ -144,6 +147,11 @@ export function pathToBooking(): string {
 /** The booking form with a photographer already chosen. */
 export function pathToPrivacy(): string {
   return PRIVACY;
+}
+
+/** The photo, video and audio page, optionally at one of its sections. */
+export function pathToProduction(section?: "photo" | "video" | "audio"): string {
+  return section ? `${PRODUCTION}#${section}` : PRODUCTION;
 }
 
 /** The web and software page, optionally at its #web or #software section. */

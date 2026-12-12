@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { MediaIcon } from "../components/MediaIcon";
 import { PageHeader } from "../components/PageHeader";
+import { ServiceTiles } from "../components/ServiceTiles";
 import { pathToBooking } from "../router/routes";
 import { useLocation } from "../router/useRoute";
 import type { ServiceBlock, ServicePageData } from "../site/service";
@@ -35,6 +36,15 @@ function Block({ block }: { block: ServiceBlock }) {
           <ul className="archival__list elm-body">
             {block.list.map((item) => (
               <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : null}
+        {block.links ? (
+          <ul className="archival__links elm-body">
+            {block.links.map(([label, href]) => (
+              <li key={href}>
+                <a href={href}>{label}</a>
+              </li>
             ))}
           </ul>
         ) : null}
@@ -149,6 +159,7 @@ export function ServicePage({ page }: { page: ServicePageData }) {
                 <p className="archival__lead">{section.lead}</p>
               ) : null}
             </header>
+            {section.galleries ? <ServiceTiles /> : null}
             {section.blocks.map((block) => (
               <Block key={block.heading} block={block} />
             ))}

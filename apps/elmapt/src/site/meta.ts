@@ -62,6 +62,8 @@ export function titleFor(screen: Screen): string {
       return titled("Archival");
     case "development":
       return titled("Web & Software");
+    case "production":
+      return titled("Photo, Video & Audio");
     case "landing":
       return titled(screen.sections[0].work.title);
     case "people":
@@ -143,6 +145,14 @@ export function metaFor(screen: Screen): PageMeta {
         noindex: true,
       };
     }
+    case "production":
+      return {
+        title,
+        description: clip(
+          `Photo, video and audio for homes, hotels, people and events. ${site.name}, ${site.area}.`,
+        ),
+        image: HOME_IMAGE,
+      };
     case "development":
       return {
         title,

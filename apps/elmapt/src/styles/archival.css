@@ -401,6 +401,35 @@
   line-height: 1.6;
 }
 
+.archival__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archival__links a {
+  color: var(--elm-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--elm-line-soft);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--elm-dur-2) var(--elm-ease);
+}
+
+.archival__links a:hover,
+.archival__links a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* Gallery tiles reused from the home page, set flush inside a section. */
+.archival__section .tiles {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .archival__rules {
   max-width: 62ch;
   color: var(--elm-ink-dim);

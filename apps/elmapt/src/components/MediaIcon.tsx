@@ -12,7 +12,10 @@ export type MediaKind =
   | "drive"
   | "browser"
   | "phone"
-  | "terminal";
+  | "terminal"
+  | "camera"
+  | "video"
+  | "mic";
 
 export function MediaIcon({
   kind,
@@ -107,6 +110,27 @@ const SHAPES: Record<MediaKind, ReactNode> = {
       <rect x="3" y="6" width="26" height="20" rx="2" />
       <path d="M8 13l4 3-4 3" />
       <path d="M14.5 20h7" opacity="0.55" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 11a2 2 0 0 1 2-2h4l2-3h8l2 3h4a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V11z" />
+      <circle cx="16" cy="17" r="5" />
+      <path d="M24 12.5h.01" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="3" y="9" width="18" height="14" rx="2" />
+      <path d="M21 14l8-4v12l-8-4" />
+      <path d="M7 13h4" opacity="0.55" />
+    </>
+  ),
+  mic: (
+    <>
+      <rect x="12" y="3" width="8" height="15" rx="4" />
+      <path d="M8 15a8 8 0 0 0 16 0" />
+      <path d="M16 23v6M12 29h8" />
     </>
   ),
   "vhs-c": (

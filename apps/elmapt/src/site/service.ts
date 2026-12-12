@@ -9,6 +9,8 @@ export type ServiceBlock = {
   readonly collapsed?: boolean;
   readonly body?: readonly string[];
   readonly list?: readonly string[];
+  /** Label / href pairs, shown as a list of links. */
+  readonly links?: readonly (readonly [string, string])[];
   /** Name / detail rows behind a "Show all" toggle, such as formats. */
   readonly table?: readonly (readonly [string, string, MediaKind?])[];
   /** Small print shown under the block's rows. */
@@ -26,6 +28,8 @@ export type ServiceSection = {
   readonly lead?: string;
   /** Drawings shown beside the section title. */
   readonly icons?: readonly MediaKind[];
+  /** Show the gallery category tiles (photos) under the section title. */
+  readonly galleries?: boolean;
   readonly blocks: readonly ServiceBlock[];
 };
 

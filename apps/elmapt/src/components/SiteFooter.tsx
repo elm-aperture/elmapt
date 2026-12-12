@@ -5,6 +5,7 @@ import {
   pathToBooking,
   pathToDevelopment,
   pathToPeople,
+  pathToProduction,
   pathToPrivacy,
   pathToWork,
 } from "../router/routes";
@@ -17,9 +18,9 @@ const INSTAGRAM: readonly string[] = ["elm_aperture"];
 
 /** Services listed in the footer, with a page where one exists. */
 const SERVICES: readonly { label: string; href?: string }[] = [
-  { label: "Photography" },
-  { label: "Videography" },
-  { label: "Audio" },
+  { label: "Photography", href: pathToProduction("photo") },
+  { label: "Videography", href: pathToProduction("video") },
+  { label: "Audio", href: pathToProduction("audio") },
   { label: "Digital Media Archival", href: pathToArchival("digital") },
   { label: "Analog Media Archival", href: pathToArchival("analog") },
   { label: "Web Design", href: pathToDevelopment("web") },
