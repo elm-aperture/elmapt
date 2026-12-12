@@ -1,15 +1,16 @@
 {
   "name": "elmapt-monorepo",
   "version": "1.0.0",
-  "description": "Elm Aperture \u2014 monorepo for elmapt.com and its apps.",
+  "description": "Elm Aperture – monorepo for elmapt.com and its apps.",
   "private": true,
   "scripts": {
     "dev": "pnpm --filter elmapt dev",
+    "dev:get": "pnpm --filter get dev",
     "host": "pnpm --filter elmapt host",
-    "build": "pnpm --filter elmapt build",
-    "typecheck": "pnpm --filter elmapt typecheck",
-    "lint": "pnpm --filter elmapt lint",
-    "test": "pnpm --filter elmapt test",
+    "build": "pnpm -r --filter \"./apps/*\" build",
+    "typecheck": "pnpm -r --filter \"./apps/*\" typecheck",
+    "lint": "pnpm -r --filter \"./apps/*\" lint",
+    "test": "pnpm -r --filter \"./apps/*\" test",
     "preview": "pnpm --filter elmapt preview"
   },
   "type": "module",

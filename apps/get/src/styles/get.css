@@ -1,0 +1,890 @@
+/* get.elmapt.com. Built on @elmapt/theme; only what's specific to deliveries
+ * lives here. */
+
+.get-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--elm-line-soft);
+  background: rgba(6, 8, 12, 0.72);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+.get-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--elm-space-3) clamp(16px, 3vw, 40px);
+  min-height: 64px;
+  padding-top: calc(var(--elm-space-2) + env(safe-area-inset-top));
+  padding-bottom: var(--elm-space-2);
+}
+
+.get-nav__mark {
+  flex: none;
+  color: var(--elm-ink-soft);
+}
+
+.get-nav__mark:hover {
+  color: var(--elm-ink);
+}
+
+/* Name and facts share one line in the middle and truncate rather than
+ * wrap; the facts give way first. */
+.get-nav__delivery {
+  display: flex;
+  align-items: baseline;
+  gap: var(--elm-space-4);
+  flex: 1;
+  min-width: 0;
+  padding-left: clamp(16px, 3vw, 40px);
+  border-left: 1px solid var(--elm-line-soft);
+}
+
+.get-nav__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--elm-ink);
+  font-family: var(--elm-font-display);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.get-nav__meta {
+  flex: 0 100 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--elm-ink-dim);
+  font-size: clamp(12px, 1.1vw, 15px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.get-nav__all {
+  flex: none;
+}
+
+.get-nav__mega {
+  flex: none;
+  color: var(--elm-ink-dim);
+  font-size: var(--elm-text-sm);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--elm-line-soft);
+  text-underline-offset: 0.25em;
+}
+
+.get-nav__mega:hover {
+  color: var(--elm-ink);
+}
+
+.get-quiet--phone {
+  display: none;
+  margin-bottom: calc(-1 * clamp(16px, 3vw, 32px));
+  text-align: right;
+}
+
+.get-bar--title {
+  width: min(260px, 60%);
+  height: 18px;
+}
+
+/* Phones: one row still. The wordmark and the facts step aside so the name
+ * and the button fit. */
+@media (max-width: 560px) {
+  .get-nav__mark,
+  .get-nav__meta,
+  .get-nav__mega {
+    display: none;
+  }
+
+  .get-quiet--phone {
+    display: block;
+  }
+
+  .get-nav__delivery {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .get-nav__all {
+    padding-inline: 14px;
+  }
+}
+
+/* ---------- folders ---------- */
+
+.get-body {
+  padding-top: clamp(24px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 5vw, 56px);
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+
+.get-folder {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 5vw, 56px);
+}
+
+.get-folder:not(.get-folder--top) {
+  gap: var(--elm-space-5);
+}
+
+.get-folder__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--elm-space-2) var(--elm-space-5);
+  padding-top: var(--elm-space-5);
+  border-top: 1px solid var(--elm-line-soft);
+}
+
+.get-folder__name {
+  margin: 0;
+  color: var(--elm-ink);
+  font-size: var(--elm-text-lg);
+  font-weight: 400;
+}
+
+.get-folder__parent {
+  color: var(--elm-ink-dim);
+}
+
+.get-folder__parent::after {
+  content: " / ";
+  color: var(--elm-ink-faint);
+}
+
+.get-folder__count {
+  color: var(--elm-ink-dim);
+  font-size: var(--elm-text-sm);
+}
+
+/* Folder subtitle: its own line on phones, inline after the count on
+ * wider screens. */
+.get-folder__note {
+  order: 2;
+  flex-basis: 100%;
+  margin: calc(-1 * var(--elm-space-1)) 0 0;
+  color: var(--elm-ink-dim);
+  font-size: var(--elm-text-sm);
+}
+
+@media (min-width: 760px) {
+  .get-folder__note {
+    order: 0;
+    flex-basis: auto;
+    margin: 0;
+  }
+
+  .get-folder__mega {
+    order: 1;
+  }
+}
+
+/* Download folder: a round icon button at the right end of the heading. */
+.get-folder__mega {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  color: var(--elm-ink-soft);
+  transition:
+    color var(--elm-dur-2) var(--elm-ease),
+    border-color var(--elm-dur-2) var(--elm-ease);
+}
+
+.get-folder__mega:hover,
+.get-folder__mega:focus-visible {
+  border-color: var(--elm-ink-dim);
+  color: var(--elm-ink);
+}
+
+/* ---------- grid ----------
+ * Justified rows. Each tile's basis is the row height times its shape
+ * (4:5, 1:1 or 5:4), it grows in proportion to that shape, and its height
+ * follows from aspect-ratio, so every tile in a row ends up the same height
+ * at its exact shape and the row fills edge to edge. A row of very few tiles
+ * stops growing at 1.6 times the normal size rather than ballooning. */
+
+.get-grid {
+  --get-row: clamp(120px, 18vw, 240px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.get-tile {
+  --shape: 1;
+  position: relative;
+  flex: var(--shape) var(--shape) calc(var(--get-row) * var(--shape));
+  max-width: calc(var(--get-row) * var(--shape) * 1.6);
+  aspect-ratio: var(--shape);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--elm-radius-sm);
+  background-color: rgba(241, 243, 247, 0.035);
+}
+
+/* Collapsed full-size gallery: about two rows, fading into the button. */
+.get-fold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--elm-space-4);
+}
+
+.get-fold__box {
+  position: relative;
+  align-self: stretch;
+  max-height: calc(var(--get-row, clamp(120px, 18vw, 240px)) * 2.6);
+  overflow: hidden;
+}
+
+.get-fold__box::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--elm-bg, #07090d));
+  pointer-events: none;
+}
+
+.get-fold[data-open="true"] .get-fold__box {
+  max-height: none;
+}
+
+.get-fold[data-open="true"] .get-fold__box::after,
+.get-fold[data-fits="true"] .get-fold__box::after {
+  display: none;
+}
+
+.get-fold__toggle {
+  padding: 10px 20px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--elm-ink-soft);
+  font: inherit;
+  font-size: var(--elm-text-sm);
+  cursor: pointer;
+  transition:
+    color var(--elm-dur-2) var(--elm-ease),
+    border-color var(--elm-dur-2) var(--elm-ease);
+}
+
+.get-fold__toggle:hover,
+.get-fold__toggle:focus-visible {
+  border-color: var(--elm-ink-dim);
+  color: var(--elm-ink);
+}
+
+/* Raw photos, clips and audio: a quarter of the area (half the row
+ * height), in a box that scrolls after about three rows. */
+.get-grid--small,
+.get-scroll {
+  --get-row: clamp(60px, 9vw, 120px);
+}
+
+.get-scroll {
+  max-height: calc(var(--get-row) * 4.2 + 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 243, 247, 0.2) transparent;
+}
+
+/* Clips and raw photos: one row of small tiles that scrolls sideways. */
+.get-strip {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(241, 243, 247, 0.2) transparent;
+}
+
+.get-grid--strip {
+  flex-wrap: nowrap;
+}
+
+.get-grid--strip .get-tile {
+  flex: none;
+  width: calc(var(--get-row) * var(--shape));
+  max-width: none;
+}
+
+.get-grid--small .get-tile__ext {
+  font-size: var(--elm-text-xs);
+}
+
+.get-grid--small .get-tile__kind,
+.get-grid--small .get-tile__badge {
+  display: none;
+}
+
+.get-grid--small .get-tile__save {
+  top: 4px;
+  right: 4px;
+  min-width: 28px;
+  height: 28px;
+}
+
+.get-tile--bundle {
+  display: block;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.get-tile--bundle:hover .get-tile__type {
+  border-color: var(--elm-ink-dim);
+}
+
+.get-tile__icon {
+  color: var(--elm-ink-dim);
+}
+
+.get-tile__wave {
+  position: absolute;
+  inset: 22% 12%;
+  width: 76%;
+  height: 56%;
+  fill: var(--elm-ink-faint);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.get-tile__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.get-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transition:
+    opacity var(--elm-dur-2) var(--elm-ease),
+    transform var(--elm-dur-3) var(--elm-ease);
+}
+
+.get-tile__img.is-loaded {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .get-tile:hover .get-tile__img {
+    transform: scale(1.03);
+  }
+}
+
+.get-tile__type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--elm-space-2);
+  height: 100%;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: inherit;
+}
+
+.get-tile__ext {
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-md);
+  letter-spacing: var(--elm-track-wide);
+}
+
+.get-tile__kind {
+  color: var(--elm-ink-faint);
+  font-size: var(--elm-text-xs);
+  letter-spacing: var(--elm-track-wide);
+  text-transform: uppercase;
+}
+
+.get-tile__badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(4, 6, 11, 0.7);
+  color: var(--elm-ink);
+  font-size: var(--elm-text-xs);
+  letter-spacing: var(--elm-track-wide);
+  text-transform: uppercase;
+}
+
+/* Save button: always visible on touch, on hover elsewhere. */
+.get-tile__save {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--elm-glass-edge);
+  border-radius: 999px;
+  background: rgba(4, 6, 11, 0.62);
+  color: var(--elm-ink);
+  font-size: var(--elm-text-xs);
+  cursor: pointer;
+  transition: opacity var(--elm-dur-2) var(--elm-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .get-tile__save {
+    opacity: 0;
+  }
+
+  .get-tile:hover .get-tile__save,
+  .get-tile__save:focus-visible,
+  .get-tile__save[data-phase="busy"],
+  .get-tile__save[data-phase="failed"] {
+    opacity: 1;
+  }
+}
+
+/* ---------- viewer ---------- */
+
+.get-viewer__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--elm-space-4);
+  width: min(100%, 1400px);
+  max-height: 100%;
+  margin: 0;
+}
+
+.get-viewer__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100svh - 160px);
+  object-fit: contain;
+  border-radius: var(--elm-radius-sm);
+}
+
+.get-viewer__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--elm-space-3);
+  width: min(100%, 520px);
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: var(--elm-radius-md);
+  color: var(--elm-ink-dim);
+  text-align: center;
+}
+
+.get-viewer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--elm-space-3) var(--elm-space-5);
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-sm);
+}
+
+.get-viewer__name {
+  overflow-wrap: anywhere;
+}
+
+.get-viewer__count {
+  color: var(--elm-ink-dim);
+}
+
+/* ---------- messages and link maker ---------- */
+
+.get-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-4);
+  max-width: 720px;
+  padding-top: clamp(48px, 10vw, 120px);
+  padding-bottom: clamp(48px, 10vw, 120px);
+  color: var(--elm-ink-soft);
+  line-height: 1.6;
+}
+
+.get-message h1 {
+  margin: 0;
+  color: var(--elm-ink);
+  font-size: clamp(28px, 4vw, 44px);
+}
+
+.get-message p {
+  margin: 0;
+}
+
+.get-message a {
+  color: var(--elm-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- help (no working delivery) ---------- */
+
+.get-help {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--elm-space-4);
+  padding-top: clamp(64px, 14vh, 160px);
+  padding-bottom: clamp(64px, 14vh, 160px);
+  text-align: center;
+}
+
+.get-help__title {
+  margin: 0 0 var(--elm-space-2);
+  color: var(--elm-ink);
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.get-help__lead {
+  max-width: 40ch;
+  margin: 0;
+  color: rgba(241, 243, 247, 0.86);
+  font-size: clamp(17px, 1.8vw, 19px);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.get-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--elm-space-3);
+  margin-top: var(--elm-space-4);
+}
+
+.get-make {
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-3);
+  margin-top: var(--elm-space-5);
+}
+
+.get-make__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--elm-space-3);
+}
+
+.get-make__input {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: var(--elm-radius-sm);
+  background: rgba(241, 243, 247, 0.04);
+  color: var(--elm-ink);
+  font: inherit;
+}
+
+.get-make__input:focus {
+  outline: none;
+  border-color: var(--elm-ink-dim);
+}
+
+.get-make__check {
+  display: flex;
+  align-items: center;
+  gap: var(--elm-space-2);
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-sm);
+  cursor: pointer;
+}
+
+/* Holds a line even when empty, so the form doesn't jump. */
+.get-make__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--elm-space-3);
+  min-height: 1.6em;
+  overflow-wrap: anywhere;
+}
+
+.get-make__copy {
+  padding: 4px 12px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--elm-ink-soft);
+  font: inherit;
+  font-size: var(--elm-text-sm);
+  cursor: pointer;
+}
+
+/* ---------- footer ---------- */
+
+.get-foot {
+  margin-top: auto;
+}
+
+/* The rule sits on the inner column so it lines up with the text. */
+.get-foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--elm-space-3) var(--elm-space-6);
+  padding-top: var(--elm-space-5);
+  padding-bottom: calc(var(--elm-space-6) + env(safe-area-inset-bottom));
+  position: relative;
+  color: var(--elm-ink-faint);
+  font-size: var(--elm-text-xs);
+  letter-spacing: var(--elm-track-wide);
+}
+
+/* The rule spans the text column, not the container's side padding. */
+.get-foot__inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--elm-gutter);
+  right: var(--elm-gutter);
+  height: 1px;
+  background: var(--elm-line-soft);
+}
+
+.get-foot a {
+  color: inherit;
+}
+
+.get-foot a:hover {
+  color: var(--elm-ink);
+}
+
+/* ---------- download choice ---------- */
+
+.get-dl {
+  width: min(600px, calc(100vw - 24px));
+  max-height: calc(100svh - 32px);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--elm-line-soft);
+  border-radius: var(--elm-radius-lg);
+  background: rgba(10, 12, 17, 0.97);
+  color: var(--elm-ink-soft);
+}
+
+.get-dl::backdrop {
+  background: rgba(2, 4, 7, 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.get-dl__head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-1);
+  padding-right: 48px;
+  margin-bottom: var(--elm-space-4);
+}
+
+.get-dl__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--elm-ink);
+  font-family: var(--elm-font-display);
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 400;
+}
+
+.get-dl__facts {
+  margin: 0;
+  color: var(--elm-ink-soft);
+  font-size: 17px;
+}
+
+.get-dl__close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--elm-ink-soft);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.get-dl__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--elm-space-3);
+  padding: var(--elm-space-5) 0;
+  border-top: 1px solid var(--elm-line-soft);
+}
+
+.get-dl__copy h3 {
+  margin: 0 0 var(--elm-space-2);
+  color: var(--elm-ink);
+  font-size: clamp(20px, 2.2vw, 23px);
+  font-weight: 400;
+}
+
+/* Body copy at a comfortable reading size, in near-white for contrast. */
+.get-dl__copy p {
+  margin: 0;
+  max-width: 48ch;
+  color: rgba(241, 243, 247, 0.86);
+  font-size: clamp(17px, 1.8vw, 18px);
+  line-height: 1.6;
+}
+
+.get-dl__aside {
+  margin-left: var(--elm-space-2);
+  color: var(--elm-ink-dim);
+  font-size: 13px;
+  letter-spacing: var(--elm-track-wide);
+  text-transform: uppercase;
+}
+
+.get-dl__recommend {
+  margin-top: var(--elm-space-2) !important;
+  color: var(--elm-ink) !important;
+}
+
+.get-dl__status {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+}
+
+.get-dl .elm-btn {
+  font-size: 15px;
+}
+
+/* ---------- download tray ---------- */
+
+.get-tray {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--elm-space-2);
+  width: min(520px, calc(100vw - 24px));
+  padding: var(--elm-space-4) var(--elm-space-5);
+  border: 1px solid var(--elm-line-soft);
+  border-radius: var(--elm-radius-md);
+  background: rgba(10, 12, 17, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--elm-shadow-lift);
+  transform: translateX(-50%);
+}
+
+.get-tray__row {
+  display: flex;
+  align-items: center;
+  gap: var(--elm-space-4);
+}
+
+.get-tray__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--elm-ink);
+  font-size: var(--elm-text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.get-tray__action {
+  padding: 4px 12px;
+  border: 1px solid var(--elm-line-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--elm-ink-soft);
+  font: inherit;
+  font-size: var(--elm-text-xs);
+  cursor: pointer;
+}
+
+.get-tray__bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(241, 243, 247, 0.08);
+}
+
+.get-tray__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--elm-ink-soft);
+  transition: width 200ms linear;
+}
+
+.get-tray__text {
+  margin: 0;
+  color: var(--elm-ink-dim);
+  font-size: var(--elm-text-xs);
+  line-height: 1.5;
+}
+
+.get-tray__text a {
+  color: var(--elm-ink);
+  text-decoration: underline;
+}
+
+/* ---------- quiet MEGA link ---------- */
+
+.get-quiet {
+  margin: 0;
+  text-align: center;
+  font-size: var(--elm-text-xs);
+}
+
+.get-quiet a {
+  color: var(--elm-ink-faint);
+  text-decoration: underline;
+  text-decoration-color: var(--elm-line-soft);
+  text-underline-offset: 0.25em;
+}
+
+.get-quiet a:hover {
+  color: var(--elm-ink-soft);
+}
