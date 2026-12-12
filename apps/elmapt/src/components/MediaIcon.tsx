@@ -9,7 +9,10 @@ export type MediaKind =
   | "vhs"
   | "vhs-c"
   | "sdcard"
-  | "drive";
+  | "drive"
+  | "browser"
+  | "phone"
+  | "terminal";
 
 export function MediaIcon({
   kind,
@@ -82,6 +85,28 @@ const SHAPES: Record<MediaKind, ReactNode> = {
       <rect x="4" y="9" width="24" height="14" rx="3" />
       <path d="M8.5 18.5h8" opacity="0.55" />
       <circle cx="23" cy="18.5" r="1" />
+    </>
+  ),
+  browser: (
+    <>
+      <rect x="3" y="6" width="26" height="20" rx="2" />
+      <path d="M3 11h26" />
+      <path d="M6.5 8.5h.01M9 8.5h.01M11.5 8.5h.01" />
+      <path d="M8 16h10M8 19.5h16M8 23h12" opacity="0.55" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="9" y="3" width="14" height="26" rx="2.5" />
+      <path d="M14 6h4" />
+      <path d="M15 25.5h2" opacity="0.55" />
+    </>
+  ),
+  terminal: (
+    <>
+      <rect x="3" y="6" width="26" height="20" rx="2" />
+      <path d="M8 13l4 3-4 3" />
+      <path d="M14.5 20h7" opacity="0.55" />
     </>
   ),
   "vhs-c": (

@@ -3,6 +3,7 @@ import { categories } from "../gallery/manifest";
 import {
   pathToArchival,
   pathToBooking,
+  pathToDevelopment,
   pathToPeople,
   pathToPrivacy,
   pathToWork,
@@ -21,8 +22,8 @@ const SERVICES: readonly { label: string; href?: string }[] = [
   { label: "Audio" },
   { label: "Digital Media Archival", href: pathToArchival("digital") },
   { label: "Analog Media Archival", href: pathToArchival("analog") },
-  { label: "Web Design" },
-  { label: "Software Development" },
+  { label: "Web Design", href: pathToDevelopment("web") },
+  { label: "Software Development", href: pathToDevelopment("software") },
 ];
 
 /** Scroll whatever is scrolling this footer back to the top: the About sheet

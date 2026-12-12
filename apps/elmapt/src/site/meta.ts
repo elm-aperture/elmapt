@@ -60,6 +60,8 @@ export function titleFor(screen: Screen): string {
       return titled("Privacy");
     case "archival":
       return titled("Archival");
+    case "development":
+      return titled("Web & Software");
     case "landing":
       return titled(screen.sections[0].work.title);
     case "people":
@@ -141,6 +143,14 @@ export function metaFor(screen: Screen): PageMeta {
         noindex: true,
       };
     }
+    case "development":
+      return {
+        title,
+        description: clip(
+          `Websites and small apps for businesses and individuals, built by ${site.name} in ${site.area}.`,
+        ),
+        image: HOME_IMAGE,
+      };
     case "archival":
       return {
         title,

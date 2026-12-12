@@ -1,40 +1,9 @@
-import type { MediaKind } from "../components/MediaIcon";
+import type { ServicePageData } from "./service";
 
 /* The archival page at /archival. Sections are reachable by id
  * (/archival#digital, #analog, #pricing, #gift, #details). */
 
-export type ArchivalBlock = {
-  readonly heading: string;
-  /** Hide the body behind a "Read more" toggle. */
-  readonly collapsed?: boolean;
-  readonly body?: readonly string[];
-  readonly list?: readonly string[];
-  /** Name / detail rows, such as a format and the disc types it covers. */
-  readonly table?: readonly (readonly [string, string, MediaKind?])[];
-  /** Small print shown under the block's rows. */
-  readonly note?: string;
-  /** Item / price rows, always shown (not collapsed like `table`). */
-  readonly prices?: readonly (readonly [string, string, MediaKind?])[];
-};
-
-export type ArchivalSection = {
-  readonly id: string;
-  readonly title: string;
-  /** Short name for the jump links at the top of the page. Leave out to
-   * keep a section out of the jump links. */
-  readonly short?: string;
-  readonly lead?: string;
-  /** Drawings shown beside the section title. */
-  readonly icons?: readonly MediaKind[];
-  readonly blocks: readonly ArchivalBlock[];
-};
-
-export type ArchivalStep = {
-  readonly title: string;
-  readonly body: string;
-};
-
-export const archival = {
+export const archival: ServicePageData = {
   title: "Archival",
   subtitle:
     "Watch your old home movies again. We copy them off old discs, floppies and tapes onto a drive you can open on any computer.",
@@ -51,11 +20,13 @@ export const archival = {
       title: "Plug in and click",
       body: "Plug the drive into a computer and open one file to watch everything by date.",
     },
-  ] satisfies readonly ArchivalStep[],
+  ],
   story:
     "Media Archival is a home business. While working as a photographer, I wanted to recover my family's old footage so we could see what they captured. And now that I have the equipment, I want to offer this service to anyone who wants photos & videos brought to life again.",
-  /** Lead-in for the "send us a photo" line; the page adds the links. */
-  photo: "Not sure what you have?",
+  ask: {
+    title: "Not sure what you have?",
+    lead: "Text a photo of it to",
+  },
   sections: [
     {
       id: "digital",
@@ -221,7 +192,8 @@ export const archival = {
         },
       ],
     },
-  ] as readonly ArchivalSection[],
+  ],
   rules:
     "Only bring us your own recordings and files, or ones you have the right to copy. We don't copy commercial or copy-protected movies, and we won't handle anything illegal.",
-} as const;
+  cta: "call",
+};
