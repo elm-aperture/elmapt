@@ -1,15 +1,18 @@
 import type { MediaKind } from "../components/MediaIcon";
-import { site } from "./site";
 
 /* The archival page at /archival. Sections are reachable by id
- * (/archival#digital, #analog, #gift, #details). Pricing stays off the site. */
+ * (/archival#digital, #analog, #pricing, #gift, #details). */
 
 export type ArchivalBlock = {
   readonly heading: string;
+  /** Hide the body behind a "Read more" toggle. */
+  readonly collapsed?: boolean;
   readonly body?: readonly string[];
   readonly list?: readonly string[];
   /** Name / detail rows, such as a format and the disc types it covers. */
   readonly table?: readonly (readonly [string, string, MediaKind?])[];
+  /** Small print shown under the block's rows. */
+  readonly note?: string;
   /** Item / price rows, always shown (not collapsed like `table`). */
   readonly prices?: readonly (readonly [string, string, MediaKind?])[];
 };
@@ -17,8 +20,9 @@ export type ArchivalBlock = {
 export type ArchivalSection = {
   readonly id: string;
   readonly title: string;
-  /** Short name for the jump links at the top of the page. */
-  readonly short: string;
+  /** Short name for the jump links at the top of the page. Leave out to
+   * keep a section out of the jump links. */
+  readonly short?: string;
   readonly lead?: string;
   /** Drawings shown beside the section title. */
   readonly icons?: readonly MediaKind[];
@@ -49,8 +53,9 @@ export const archival = {
     },
   ] satisfies readonly ArchivalStep[],
   story:
-    "Media Archival is a home business. While working as a photographer, I wanted to recover my family's old footage so we could see what they shot. And now that I have the equipment and know it works, I want to offer this service to anyone who wants photos & videos brought to life again.",
-  photo: `Not sure what you have? Text a photo of it to ${site.contact.phone}.`,
+    "Media Archival is a home business. While working as a photographer, I wanted to recover my family's old footage so we could see what they captured. And now that I have the equipment, I want to offer this service to anyone who wants photos & videos brought to life again.",
+  /** Lead-in for the "send us a photo" line; the page adds the links. */
+  photo: "Not sure what you have?",
   sections: [
     {
       id: "digital",
@@ -67,25 +72,6 @@ export const archival = {
             "CDs, including burned photo CDs",
             "Floppy disks",
             "SD cards, flash drives and hard drives",
-          ],
-        },
-        {
-          heading: "Formats",
-          table: [
-            ["Mini DVD (8 cm)", "DVD-R, DVD+R, DVD-RW, DVD+RW, DVD-RAM", "disc-mini"],
-            ["DVD (12 cm)", "DVD-R, DVD+R, DVD-RW, DVD+RW, DVD-R DL, DVD+R DL", "disc"],
-            ["Blu-ray", "BD-R, BD-RE", "disc"],
-            ["CD", "CD-R, CD-RW, CD-ROM", "disc"],
-            ["Floppy (3.5-inch)", "1.44 MB, 720 KB", "floppy"],
-            ["Memory cards", "SD, SDHC, SDXC, microSD", "sdcard"],
-            ["Drives", "USB flash drives, external hard drives", "drive"],
-          ],
-        },
-        {
-          heading: "Lost files",
-          body: [
-            "We aren't a data recovery lab, and don't charge their prices. Recovering deleted files can sometimes be easy; overwritten and formatted data, not so much. We're happy to give it a try with our favourite non-destructive recovery software.",
-            "If you have lost media you'd like to attempt recovering, a quick consultation can help guide expectations on whether recovery seems possible. Only pay for what we find: we won't charge for unsuccessful recoveries.",
           ],
         },
         {
@@ -109,6 +95,26 @@ export const archival = {
             "Every drive includes a simple viewer at no charge. Open one file and your web browser shows every video by year, month and day. Photos can be set up the same way. It works without the internet or an account.",
           ],
         },
+        {
+          heading: "File recovery",
+          collapsed: true,
+          body: [
+            "We aren't a data recovery lab, and don't charge their prices. Recovering deleted files can sometimes be easy; overwritten and formatted data, not so much. We're happy to give it a try with our favourite non-destructive recovery software.",
+            "If you have lost media you'd like to attempt recovering, a quick consultation can help guide expectations on whether recovery seems possible. Only pay for what we find: we won't charge for unsuccessful recoveries.",
+          ],
+        },
+        {
+          heading: "Formats",
+          table: [
+            ["Mini DVD (8 cm)", "DVD-R, DVD+R, DVD-RW, DVD+RW, DVD-RAM", "disc-mini"],
+            ["DVD (12 cm)", "DVD-R, DVD+R, DVD-RW, DVD+RW, DVD-R DL, DVD+R DL", "disc"],
+            ["Blu-ray", "BD-R, BD-RE", "disc"],
+            ["CD", "CD-R, CD-RW, CD-ROM", "disc"],
+            ["Floppy (3.5-inch)", "1.44 MB, 720 KB", "floppy"],
+            ["Memory cards", "SD, SDHC, SDXC, microSD", "sdcard"],
+            ["Drives", "USB flash drives, external hard drives", "drive"],
+          ],
+        },
       ],
     },
     {
@@ -119,16 +125,16 @@ export const archival = {
       lead: "VHS tapes, and VHS-C: the small camcorder tapes that play inside a full-size VHS adapter.",
       blocks: [
         {
+          heading: "What you get",
+          body: [
+            "Each tape as a video file, on the same drive and viewer as digital archival above.",
+          ],
+        },
+        {
           heading: "Formats",
           table: [
             ["VHS", "Full-size tapes", "vhs"],
             ["VHS-C", "Compact camcorder tapes", "vhs-c"],
-          ],
-        },
-        {
-          heading: "What you get",
-          body: [
-            "Each tape as a video file, on the same drive and viewer as digital archival above.",
           ],
         },
       ],
@@ -153,15 +159,11 @@ export const archival = {
             ["DVD, Blu-ray or CD", "$2 each", "disc"],
             ["Floppy disk", "$2 each", "floppy"],
             ["SD card, flash drive or hard drive", "$2 per 32 GB of labeled size", "sdcard"],
-            ["VHS or VHS-C tape", "$15 each", "vhs"],
+            ["VHS tape", "$15 each", "vhs"],
+            ["VHS-C tape", "$10 each", "vhs-c"],
             ["Mini DVD", "Schedule a consult", "disc-mini"],
           ],
-        },
-        {
-          heading: "Mini DVDs",
-          body: [
-            "Mini DVDs that were never finalized in the camcorder can take much more work to read, so we look at them with you first. We have a Sony DCR-DVD92, so discs from that model are covered.",
-          ],
+          note: "Mini DVDs that were never finalized in the camcorder can take much more work to read, so we look at them with you first. We have a Sony DCR-DVD92, so discs from that model are covered.",
         },
         {
           heading: "Extras",
@@ -179,7 +181,7 @@ export const archival = {
       id: "gift",
       short: "Buying for someone",
       title: "Buying this for someone?",
-      lead: "You can handle the order while we work with your parent or grandparent directly.",
+      lead: "You can handle the order while we work with the recipient directly.",
       blocks: [
         {
           heading: "Pickup and delivery",
@@ -197,7 +199,6 @@ export const archival = {
     },
     {
       id: "details",
-      short: "Good to know",
       title: "Good to know",
       blocks: [
         {
@@ -207,15 +208,15 @@ export const archival = {
           ],
         },
         {
-          heading: "If something can't be read",
-          body: [
-            "You aren't charged for discs, tapes or devices we can't read. The base fee and supplies still apply. If you paid for a new drive and nothing could be read, we refund the drive.",
-          ],
-        },
-        {
           heading: "Your originals",
           body: [
             "Your originals come back to you. Once you have the new drive, we recommend making a copy of it.",
+          ],
+        },
+        {
+          heading: "If something can't be read",
+          body: [
+            "You aren't charged for discs, tapes or devices we can't read. The base fee and supplies still apply. If you paid for a new drive and nothing could be read, we refund the drive.",
           ],
         },
       ],

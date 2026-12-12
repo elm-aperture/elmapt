@@ -14,11 +14,24 @@ function Block({ block }: { block: ArchivalBlock }) {
     <div className="archival__block">
       <h3 className="archival__head elm-label">{block.heading}</h3>
       <div className="archival__content">
-        {block.body?.map((line) => (
-          <p key={line} className="elm-body">
-            {line}
-          </p>
-        ))}
+        {block.body && block.collapsed ? (
+          <details className="archival__more">
+            <summary className="archival__summary">Read more</summary>
+            <div className="archival__folded">
+              {block.body.map((line) => (
+                <p key={line} className="elm-body">
+                  {line}
+                </p>
+              ))}
+            </div>
+          </details>
+        ) : (
+          block.body?.map((line) => (
+            <p key={line} className="elm-body">
+              {line}
+            </p>
+          ))
+        )}
         {block.list ? (
           <ul className="archival__list elm-body">
             {block.list.map((item) => (
@@ -41,6 +54,7 @@ function Block({ block }: { block: ArchivalBlock }) {
             ))}
           </dl>
         ) : null}
+        {block.note ? <p className="archival__note">{block.note}</p> : null}
         {block.table ? (
           <details className="archival__more">
             <summary className="archival__summary">
@@ -82,11 +96,13 @@ export function ArchivalPage() {
 
       <div className="archival__body elm-container">
         <nav className="archival__jump" aria-label="On this page">
-          {archival.sections.map((section) => (
-            <a key={section.id} href={`#${section.id}`}>
-              {section.short}
-            </a>
-          ))}
+          {archival.sections.map((section) =>
+            section.short ? (
+              <a key={section.id} href={`#${section.id}`}>
+                {section.short}
+              </a>
+            ) : null,
+          )}
         </nav>
 
         <div className="archival__intro">
@@ -100,8 +116,12 @@ export function ArchivalPage() {
             ))}
           </ol>
           <p className="archival__story elm-body">{archival.story}</p>
+          <h3 className="archival__asktitle">{archival.photo}</h3>
           <p className="archival__photo elm-body">
-            <a href={`sms:${site.contact.tel}`}>{archival.photo}</a>
+            Text a photo of it to{" "}
+            <a href={`sms:${site.contact.tel}`}>{site.contact.phone}</a>, or
+            email it to{" "}
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
           </p>
         </div>
 
