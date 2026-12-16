@@ -10,8 +10,6 @@
   .elm-surface {
     backdrop-filter: blur(var(--elm-glass-blur))
       saturate(var(--elm-glass-saturate));
-    -webkit-backdrop-filter: blur(var(--elm-glass-blur))
-      saturate(var(--elm-glass-saturate));
   }
 }
 

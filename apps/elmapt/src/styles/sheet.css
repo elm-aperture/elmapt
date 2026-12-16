@@ -107,7 +107,6 @@
   .sheet__pane {
     background-color: var(--pane-tint);
     backdrop-filter: blur(var(--elm-glass-blur)) saturate(120%);
-    -webkit-backdrop-filter: blur(var(--elm-glass-blur)) saturate(120%);
   }
 }
 

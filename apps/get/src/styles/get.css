@@ -8,7 +8,6 @@
   border-bottom: 1px solid var(--elm-line-soft);
   background: rgba(6, 8, 12, 0.72);
   backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
 }
 
 .get-nav__inner {
@@ -305,7 +304,6 @@
 .get-scroll {
   max-height: calc(var(--get-row) * 4.2 + 30px);
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding-right: 6px;
   scrollbar-width: thin;
   scrollbar-color: rgba(241, 243, 247, 0.2) transparent;
@@ -314,7 +312,7 @@
 /* Clips and raw photos: one row of small tiles that scrolls sideways. */
 .get-strip {
   overflow-x: auto;
-  overscroll-behavior-x: contain;
+  overflow-y: hidden;
   padding-bottom: 6px;
   scrollbar-width: thin;
   scrollbar-color: rgba(241, 243, 247, 0.2) transparent;
@@ -811,7 +809,6 @@
   border-radius: var(--elm-radius-md);
   background: rgba(10, 12, 17, 0.94);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--elm-shadow-lift);
   transform: translateX(-50%);
 }
