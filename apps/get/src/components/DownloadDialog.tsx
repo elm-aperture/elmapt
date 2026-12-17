@@ -7,6 +7,7 @@ import {
   downloadFolder,
   shareable,
 } from "../downloads";
+import { avchdSeconds, clock } from "../avchd";
 import { plural, size } from "../format";
 
 export type Target = {
@@ -18,6 +19,11 @@ export type Target = {
   readonly files: number;
   readonly bytes: number;
   readonly megaUrl: string;
+  /** The folder's real name inside the .zip, when the title differs. */
+  readonly inside?: string;
+  /** Camera footage for editing software (AVCHD): its own wording, with
+   * MEGA first. */
+  readonly broadcast?: boolean;
 };
 
 /** Above this, MEGA's downloader is the recommended choice. */
@@ -63,9 +69,15 @@ export function DownloadDialog({
   }, []);
 
   const downloadHere = () => {
-    downloadFolder(target.node, target.title, target.megaUrl);
+    downloadFolder(target.node, target.title, target.megaUrl, target.inside);
     onClose();
   };
+
+  if (target.broadcast) {
+    return (
+      <BroadcastDialog target={target} onDownloadHere={downloadHere} onClose={onClose} />
+    );
+  }
 
   const collect = () => {
     abort.current = new AbortController();
@@ -198,6 +210,109 @@ export function DownloadDialog({
           ) : null}
         </div>
         {mega}
+      </section>
+    </dialog>
+  );
+}
+
+/** Download choices for AVCHD camera footage. Its folder structure only
+ * makes sense to editing software, so it's explained, and MEGA comes first. */
+function BroadcastDialog({
+  target,
+  onDownloadHere,
+  onClose,
+}: {
+  target: Target;
+  onDownloadHere: () => void;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [seconds, setSeconds] = useState<number | null | undefined>(undefined);
+
+  useEffect(() => {
+    const node = dialog.current;
+    node?.showModal();
+    return () => node?.close();
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    avchdSeconds(target.node).then((s) => {
+      if (live) setSeconds(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, [target.node]);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="get-dl"
+      aria-label={target.title}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <header className="get-dl__head">
+        <h2 className="get-dl__title">{target.title}</h2>
+        <p className="get-dl__facts">
+          {seconds === undefined ? "--:--" : seconds === null ? null : clock(seconds)}
+          {seconds === null ? null : " · "}
+          {size(target.bytes)}
+        </p>
+        <button
+          type="button"
+          className="get-dl__close"
+          onClick={onClose}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </header>
+
+      <p className="get-dl__about">
+        This is AVCHD formatted video, intended for use in a professional
+        workflow. If you know what that means, awesome, here's the download. If
+        not, please reach out and I can walk you through how to use it, or
+        convert it to another format.
+      </p>
+
+      <section className="get-dl__option">
+        <div className="get-dl__copy">
+          <h3>
+            Download with MEGA <span className="get-dl__aside">our storage provider</span>
+          </h3>
+          <p className="get-dl__recommend">(Recommended)</p>
+        </div>
+        <a
+          className="elm-btn get-dl__mega"
+          href={target.megaUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={onClose}
+        >
+          Download with MEGA
+        </a>
+      </section>
+
+      <section className="get-dl__option">
+        <div className="get-dl__copy">
+          <h3>Download here</h3>
+          <p>(not recommended, but you can if you want)</p>
+        </div>
+        <button
+          type="button"
+          className="elm-btn elm-btn--ghost"
+          onClick={onDownloadHere}
+          disabled={busy()}
+        >
+          {busy() ? "Another download is running" : "Download here"}
+        </button>
       </section>
     </dialog>
   );

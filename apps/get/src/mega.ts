@@ -28,6 +28,9 @@ export type Item = {
   readonly thumb?: Attribute;
   readonly preview?: Attribute;
   readonly node: MegaFile;
+  /** A small copy for watching in the browser, from the delivery's
+   * .preview folder. Videos without one are download-only. */
+  readonly stream?: MegaFile;
 };
 
 /** A folder that only makes sense whole (a DVD's VIDEO_TS, an AVCHD
@@ -133,6 +136,31 @@ const ROLES: readonly {
   { names: ["bts", "behind the scenes"], small: true },
 ];
 
+/** Adjusts the top level to what the delivery holds. Without edited videos,
+ * Clips needs no "unedited" note; with neither edited photos nor videos,
+ * Audio follows Clips. */
+function arrange(root: Folder): Folder {
+  const labelOf = (f: Folder) => roleOf(f.name).role?.label;
+  const has = (label: string) => root.folders.some((f) => labelOf(f) === label);
+  const videos = has("Videos");
+  let folders = root.folders.map((f) =>
+    !videos && labelOf(f) === "Clips" ? { ...f, note: undefined } : f,
+  );
+  if (!videos && !has("Photos")) {
+    const isAudio = (f: Folder) => f.name.trim().toLowerCase() === "audio";
+    const audio = folders.filter(isAudio);
+    const rest = folders.filter((f) => !isAudio(f));
+    let lastClips = -1;
+    rest.forEach((f, i) => {
+      if (labelOf(f) === "Clips") lastClips = i;
+    });
+    if (audio.length && lastClips >= 0) {
+      folders = [...rest.slice(0, lastClips + 1), ...audio, ...rest.slice(lastClips + 1)];
+    }
+  }
+  return { ...root, folders };
+}
+
 function roleOf(name: string) {
   const key = name.trim().toLowerCase();
   const at = ROLES.findIndex((role) => role.names.includes(key));
@@ -155,10 +183,32 @@ export function hidden(name: string, directory: boolean): boolean {
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
 
+/** Where preview copies live: .preview/{path from the delivery's root}/{file
+ * name with its extension}.mp4, made by scripts/previews.sh. */
+const PREVIEW_DIR = ".preview";
+
+type Streams = Map<string, MegaFile>;
+
+function streamsOf(root: MegaFile): Streams {
+  const found: Streams = new Map();
+  const walk = (node: MegaFile, path: string) => {
+    for (const child of node.children ?? []) {
+      const name = child.name ?? "";
+      if (child.directory) walk(child, `${path}${name}/`);
+      else found.set(`${path}${name}`.toLowerCase(), child);
+    }
+  };
+  const dir = root.children?.find((c) => c.directory && c.name === PREVIEW_DIR);
+  if (dir) walk(dir, "");
+  return found;
+}
+
 function build(
   node: MegaFile,
   attrs: Record<string, string>,
   id: string,
+  streams: Streams,
+  path = "",
   inheritedSmall = true,
 ): Folder {
   const name = node.name ?? "";
@@ -177,7 +227,7 @@ function build(
         bundles.push({ id: handle, name: childName, node: child, format, ...weigh(child) });
         continue;
       }
-      const folder = build(child, attrs, handle, small);
+      const folder = build(child, attrs, handle, streams, `${path}${childName}/`, small);
       const empty =
         !folder.files.length && !folder.bundles.length && !folder.folders.length;
       if (!empty) folders.push(folder);
@@ -193,6 +243,7 @@ function build(
       thumb: fa[0],
       preview: fa[1],
       node: child,
+      stream: streams.get(`${path}${childName}.mp4`.toLowerCase()),
     });
   }
   folders.sort((a, b) => roleOf(a.name).rank - roleOf(b.name).rank || byName(a, b));
@@ -291,7 +342,7 @@ async function load(share: Share): Promise<Delivery> {
 
   const folder = MegaFile.fromURL(megaFolderUrl(share), { api });
   await folder.loadAttributes();
-  const built = build(folder, attrs, share.handle);
+  const built = arrange(build(folder, attrs, share.handle, streamsOf(folder)));
   // Ordering edits by date taken needs a read from MEGA; don't let a slow
   // one hold the page up for long.
   const root = await Promise.race([

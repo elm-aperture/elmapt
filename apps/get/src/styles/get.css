@@ -493,6 +493,24 @@
   border-radius: var(--elm-radius-sm);
 }
 
+.get-viewer__player {
+  position: relative;
+  width: 100%;
+}
+
+/* Sits above the player's controls, like a watermark. */
+.get-viewer__mark {
+  position: absolute;
+  inset: auto 0 clamp(52px, 9%, 72px);
+  padding: 0 var(--elm-space-3);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: clamp(10px, 1.4vw, 13px);
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
 .get-viewer__video {
   display: block;
   width: 100%;
@@ -793,6 +811,13 @@
   font-size: 13px;
   letter-spacing: var(--elm-track-wide);
   text-transform: uppercase;
+}
+
+.get-dl__about {
+  margin: 0 0 var(--elm-space-4);
+  color: var(--elm-ink-soft);
+  font-size: 18px;
+  line-height: 1.55;
 }
 
 .get-dl__recommend {

@@ -109,16 +109,23 @@ export function Viewer({
     >
       <figure className="get-viewer__figure">
         {stream ? (
-          <video
-            key={item.id}
-            className="get-viewer__video"
-            src={stream}
-            poster={url ?? undefined}
-            controls
-            autoPlay
-            playsInline
-            onError={() => setFailed(item.id)}
-          />
+          <div className="get-viewer__player">
+            <video
+              key={item.id}
+              className="get-viewer__video"
+              src={stream}
+              poster={url ?? undefined}
+              controls
+              autoPlay
+              playsInline
+              onError={() => setFailed(item.id)}
+            />
+            {item.stream ? (
+              <span className="get-viewer__mark" aria-hidden="true">
+                LOW QUALITY (720p) WEB PREVIEW – DOWNLOAD IS FULL QUALITY
+              </span>
+            ) : null}
+          </div>
         ) : url ? (
           <img className="get-viewer__img" src={url} alt={item.name} />
         ) : (

@@ -1,5 +1,9 @@
 /* Watching videos without downloading them.
  *
+ * A video with a small preview copy (Item.stream, from the delivery's
+ * .preview folder) plays that copy; one without plays the original, if the
+ * browser can play its container.
+ *
  * The <video> element points at /__stream/{id}/{name}. The service worker
  * (public/sw.js) turns each request the player makes into a byte range and
  * asks this page for it; this page reads and decrypts only that range from
@@ -15,7 +19,8 @@ import { streamingWorker, toWeb } from "./save";
  * one) depends on the browser; the viewer handles a refusal. */
 const PLAYABLE = new Set(["mp4", "m4v", "mov", "webm"]);
 
-export const playable = (item: Item) => PLAYABLE.has(extension(item.name));
+export const playable = (item: Item) =>
+  Boolean(item.stream) || PLAYABLE.has(extension(item.name));
 
 const items = new Map<string, Item>();
 let listening = false;
@@ -38,7 +43,8 @@ function listen() {
 }
 
 function serve(item: Item, start: number, end: number, port: MessagePort) {
-  const reader = toWeb(item.node.download({ start, end })).getReader();
+  const source = item.stream ?? item.node;
+  const reader = toWeb(source.download({ start, end })).getReader();
   port.onmessage = async ({ data }) => {
     if (data === "cancel") {
       reader.cancel().catch(() => undefined);
@@ -72,11 +78,14 @@ async function controlled(): Promise<boolean> {
   });
 }
 
-/** A URL the video element can play `item` from, or null when it can't be
- * streamed here (not a playable container, or no service worker). */
+/** A URL the video element can play `item` from (its preview copy if it has
+ * one), or null when it can't be streamed here (not a playable container,
+ * or no service worker). */
 export async function streamUrl(item: Item): Promise<string | null> {
   if (!playable(item) || !(await controlled())) return null;
   listen();
   items.set(item.id, item);
-  return `/__stream/${encodeURIComponent(item.id)}/${encodeURIComponent(item.name)}?size=${item.size}`;
+  const id = encodeURIComponent(item.id);
+  if (item.stream) return `/__stream/${id}/preview.mp4?size=${item.stream.size ?? 0}`;
+  return `/__stream/${id}/${encodeURIComponent(item.name)}?size=${item.size}`;
 }

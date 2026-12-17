@@ -142,7 +142,9 @@ function Grid({ folder, ...shared }: Shared & { folder: Folder }) {
           bundle={bundle}
           onOpen={() =>
             shared.onDownload({
-              title: bundle.name,
+              title: bundle.format === "AVCHD video" ? "Broadcast Footage" : bundle.name,
+              inside: bundle.name,
+              broadcast: bundle.format === "AVCHD video",
               node: bundle.node,
               files: bundle.files,
               bytes: bundle.bytes,
@@ -216,32 +218,60 @@ function Fold({ count, children }: { count: number; children: ReactNode }) {
 }
 
 function BundleTile({ bundle, onOpen }: { bundle: Bundle; onOpen: () => void }) {
+  // A camera's AVCHD folder is called PRIVATE, which reads wrong to clients.
+  const broadcast = bundle.format === "AVCHD video";
+  const label = broadcast ? "BROADCAST" : bundle.name;
   return (
     <button
       type="button"
       className="get-tile get-tile--bundle"
       onClick={onOpen}
-      aria-label={`Download ${bundle.name}`}
+      aria-label={broadcast ? "Broadcast footage" : `Download ${bundle.name}`}
     >
       <span className="get-tile__type">
-        <svg
-          className="get-tile__icon"
-          viewBox="0 0 32 32"
-          width="36"
-          height="36"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 9a2 2 0 0 1 2-2h7l3 3h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9z" />
-        </svg>
-        <span className="get-tile__ext">{bundle.name}</span>
+        {broadcast ? <CameraIcon /> : <FolderIcon />}
+        <span className="get-tile__ext">{label}</span>
         <span className="get-tile__kind">
           {bundle.format} · {size(bundle.bytes)}
         </span>
       </span>
     </button>
+  );
+}
+
+const ICON = {
+  className: "get-tile__icon",
+  viewBox: "0 0 32 32",
+  width: 36,
+  height: 36,
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.5,
+  strokeLinejoin: "round" as const,
+  strokeLinecap: "round" as const,
+  "aria-hidden": true,
+};
+
+function FolderIcon() {
+  return (
+    <svg {...ICON}>
+      <path d="M4 9a2 2 0 0 1 2-2h7l3 3h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9z" />
+    </svg>
+  );
+}
+
+/** A compact shoulder-style camcorder, side on: lens, body, top handle with
+ * a shotgun mic, viewfinder at the back. */
+function CameraIcon() {
+  return (
+    <svg {...ICON}>
+      <rect x="2.5" y="13.5" width="2.5" height="8" rx="0.8" />
+      <path d="M5 15h5v5H5" />
+      <rect x="10" y="12" width="15" height="11" rx="1.5" />
+      <path d="M13 12V8.5h9V12" />
+      <rect x="6" y="6.5" width="8" height="2" rx="1" />
+      <rect x="25" y="13" width="4" height="5" rx="1" />
+      <circle cx="20.5" cy="19" r="1.6" />
+    </svg>
   );
 }

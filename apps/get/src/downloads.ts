@@ -135,9 +135,15 @@ export function entriesOf(node: MegaFile, prefix = ""): Entry[] {
   return out;
 }
 
-/** A whole folder as `{name}.zip`. */
-export function downloadFolder(node: MegaFile, name: string, megaUrl: string) {
-  const entries = entriesOf(node, `${name}/`);
+/** A whole folder as `{name}.zip`, its files under `{inside}/` (the
+ * folder's real name, when the zip is named for people). */
+export function downloadFolder(
+  node: MegaFile,
+  name: string,
+  megaUrl: string,
+  inside: string = name,
+) {
+  const entries = entriesOf(node, `${inside}/`);
   const length = Number(
     predictLength(entries.map((e) => ({ name: e.path, size: e.size }))),
   );
