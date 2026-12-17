@@ -493,6 +493,25 @@
   border-radius: var(--elm-radius-sm);
 }
 
+.get-viewer__video {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 160px);
+  border-radius: var(--elm-radius-sm);
+  background: #000;
+}
+
+.get-viewer__note {
+  margin: 0;
+  color: var(--elm-ink-soft);
+  font-size: var(--elm-text-sm);
+  text-align: center;
+}
+
+.get-viewer__note a {
+  color: var(--elm-ink);
+}
+
 .get-viewer__empty {
   display: flex;
   flex-direction: column;

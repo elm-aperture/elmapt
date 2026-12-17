@@ -1,4 +1,4 @@
-/* Streams downloads to disk.
+/* Streams downloads to disk, and video to the player.
  *
  * The page decrypts files from MEGA in JavaScript. Without this worker the
  * only way to save the result is to hold the whole file in memory first. With
@@ -15,13 +15,11 @@ const pending = new Map();
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-self.addEventListener("message", (event) => {
-  const data = event.data;
-  if (!data || data.type !== "download") return;
-  const port = event.ports[0];
+/** A response body fed by the page over `port`, one chunk per "pull". The page
+ * sends chunks, then "end" or { error }; this side sends "pull" and "cancel". */
+function pulled(port) {
   let wake = null;
-
-  const stream = new ReadableStream(
+  return new ReadableStream(
     {
       start(controller) {
         port.onmessage = ({ data: message }) => {
@@ -46,13 +44,22 @@ self.addEventListener("message", (event) => {
     },
     { highWaterMark: 1 },
   );
+}
 
-  pending.set(data.id, { stream, name: data.name, size: data.size });
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "download") return;
+  const port = event.ports[0];
+  pending.set(data.id, { stream: pulled(port), name: data.name, size: data.size });
   port.postMessage("ready");
 });
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (url.pathname.startsWith("/__stream/")) {
+    event.respondWith(streamed(event, url));
+    return;
+  }
   if (!url.pathname.startsWith("/__download/")) return;
   const id = url.pathname.split("/")[2];
   const entry = pending.get(id);
@@ -67,3 +74,47 @@ self.addEventListener("fetch", (event) => {
   if (entry.size) headers.set("Content-Length", String(entry.size));
   event.respondWith(new Response(entry.stream, { headers }));
 });
+
+/* Video playback: /__stream/{id}/{name}?size={bytes}
+ *
+ * The video player asks for byte ranges (to start, and again on every seek).
+ * This worker keeps no state: it asks the page that made the request for that
+ * range over a fresh MessageChannel, and the page reads and decrypts just
+ * those bytes from MEGA. */
+
+const VIDEO_TYPES = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/mp4", webm: "video/webm" };
+
+async function streamed(event, url) {
+  const [, , id, name = ""] = url.pathname.split("/");
+  const size = Number(url.searchParams.get("size"));
+  const client =
+    (event.clientId && (await self.clients.get(event.clientId))) ||
+    (await self.clients.matchAll({ type: "window" }))[0];
+  if (!client || !size) return new Response(null, { status: 404 });
+
+  const asked = /bytes=(\d*)-(\d*)/.exec(event.request.headers.get("range") || "");
+  let start = 0;
+  let end = size - 1;
+  if (asked && asked[1]) {
+    start = Number(asked[1]);
+    if (asked[2]) end = Math.min(Number(asked[2]), size - 1);
+  } else if (asked && asked[2]) {
+    start = Math.max(0, size - Number(asked[2]));
+  }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+
+  const channel = new MessageChannel();
+  const body = pulled(channel.port1);
+  client.postMessage({ type: "range", id: decodeURIComponent(id), start, end }, [channel.port2]);
+
+  const ext = decodeURIComponent(name).split(".").pop().toLowerCase();
+  const headers = new Headers({
+    "Content-Type": VIDEO_TYPES[ext] || "application/octet-stream",
+    "Content-Length": String(end - start + 1),
+    "Accept-Ranges": "bytes",
+  });
+  if (asked) headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  return new Response(body, { status: asked ? 206 : 200, headers });
+}

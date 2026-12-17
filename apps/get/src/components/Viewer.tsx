@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Share } from "../link";
+import { megaFileUrl } from "../link";
 import { extension } from "../mega";
 import type { AttributeLoader, Item } from "../mega";
+import { playable, streamUrl } from "../stream";
 import { DownloadButton } from "./DownloadButton";
 
 /** Full-screen view of one file, with previous / next across every file in
- * the delivery. Shows MEGA's preview image; the original is what downloads. */
+ * the delivery. Shows MEGA's preview image, or plays the video straight from
+ * MEGA; the original is what downloads. */
 export function Viewer({
   items,
   index,
@@ -30,6 +33,12 @@ export function Viewer({
     url: null,
   });
   const [shown, setShown] = useState(false);
+  // The stream URL once worked out for an item; null when it can't stream.
+  const [video, setVideo] = useState<{ id: string; url: string | null }>({
+    id: "",
+    url: null,
+  });
+  const [failed, setFailed] = useState("");
 
   useEffect(() => {
     const node = dialog.current;
@@ -58,7 +67,20 @@ export function Viewer({
   }, [item, index, items, thumbs, previews]);
 
   useEffect(() => {
+    if (!playable(item)) return;
+    let live = true;
+    streamUrl(item).then((url) => {
+      if (live) setVideo({ id: item.id, url });
+    });
+    return () => {
+      live = false;
+    };
+  }, [item]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // The player uses the arrow keys to seek.
+      if (event.target instanceof HTMLVideoElement) return;
       if (event.key === "ArrowRight" && index < items.length - 1) onMove(index + 1);
       if (event.key === "ArrowLeft" && index > 0) onMove(index - 1);
     };
@@ -67,6 +89,10 @@ export function Viewer({
   }, [index, items.length, onMove]);
 
   const url = src.id === item.id ? src.url : null;
+  const resolved = playable(item) && video.id === item.id;
+  const stream = resolved && failed !== item.id ? video.url : null;
+  // Playable but not here: no service worker, or the browser refused the codec.
+  const elsewhere = resolved && !stream;
 
   return (
     <dialog
@@ -82,16 +108,36 @@ export function Viewer({
       }}
     >
       <figure className="get-viewer__figure">
-        {url ? (
+        {stream ? (
+          <video
+            key={item.id}
+            className="get-viewer__video"
+            src={stream}
+            poster={url ?? undefined}
+            controls
+            autoPlay
+            playsInline
+            onError={() => setFailed(item.id)}
+          />
+        ) : url ? (
           <img className="get-viewer__img" src={url} alt={item.name} />
         ) : (
           <div className="get-viewer__empty">
             <span className="get-tile__ext">
               {extension(item.name).toUpperCase() || "FILE"}
             </span>
-            <span>No preview for this file. It downloads in full.</span>
+            {elsewhere ? null : <span>No preview for this file. It downloads in full.</span>}
           </div>
         )}
+        {elsewhere ? (
+          <p className="get-viewer__note">
+            This video can't play here.{" "}
+            <a href={megaFileUrl(share, item.id)} target="_blank" rel="noreferrer">
+              Watch it on MEGA
+            </a>{" "}
+            or download it.
+          </p>
+        ) : null}
         <figcaption className="get-viewer__bar">
           <span className="get-viewer__name">{item.name}</span>
           <span className="get-viewer__count">
